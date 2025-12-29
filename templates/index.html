@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚗 Navigation Parameters</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+        }
+        
+        .param-group {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        
+        .param-label {
+            display: block;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .param-description {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        
+        .param-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .param-slider {
+            flex: 1;
+            min-width: 200px;
+            -webkit-appearance: none;
+            height: 6px;
+            border-radius: 3px;
+            background: #ddd;
+            outline: none;
+        }
+        
+        .param-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+        }
+        
+        .param-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #4CAF50;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .param-value {
+            font-weight: bold;
+            color: #333;
+            min-width: 80px;
+            text-align: right;
+        }
+        
+        .param-unit {
+            color: #666;
+            font-size: 0.9rem;
+            min-width: 40px;
+        }
+        
+        .param-text {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            outline: none;
+        }
+        
+        .param-text:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.2);
+        }
+        
+        .param-checkbox {
+            width: 20px;
+            height: 20px;
+            accent-color: #4CAF50;
+            cursor: pointer;
+        }
+        
+        .update-btn {
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+        
+        .update-btn:hover {
+            background-color: #45a049;
+        }
+        
+        .update-btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .refresh-btn:hover {
+            background-color: #1976D2;
+        }
+        
+        .stop-btn {
+            background-color: #f44336;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .stop-btn:hover {
+            background-color: #d32f2f;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            text-align: center;
+            display: none;
+        }
+        
+        .status.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .no-params {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-style: italic;
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 1.5rem;
+            }
+            
+            .param-control {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            
+            .param-value {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 Navigation Parameters</h1>
+        <div class="controls">
+            <button id="refreshBtn" class="refresh-btn">🔄 Refresh Parameters</button>
+            <button id="stopBtn" class="stop-btn">⛔ Emergency Stop</button>
+        </div>
+        <div id="dynamicParams" class="loading">
+            Loading parameters...
+        </div>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        let paramConfig = {};
+        
+        // Main initialization
+        document.addEventListener('DOMContentLoaded', function() {
+            buildDynamicUI();
+        });
+        
+        // Build dynamic UI from parameter configuration
+        async function buildDynamicUI() {
+            try {
+                const response = await fetch('/api/params/config');
+                paramConfig = await response.json();
+                
+                const container = document.getElementById('dynamicParams');
+                container.innerHTML = '';
+                
+                if (Object.keys(paramConfig).length === 0) {
+                    container.innerHTML = '<div class="no-params">No parameters available or ROS2 node not running</div>';
+                    return;
+                }
+                
+                // Create UI elements for each parameter
+                for (const [paramName, config] of Object.entries(paramConfig)) {
+                    const paramGroup = createParameterControl(paramName, config);
+                    container.appendChild(paramGroup);
+                }
+                
+                // Load all initial values after UI creation
+                refreshAllParameters();
+                
+            } catch (error) {
+                console.error('Error building UI:', error);
+                document.getElementById('dynamicParams').innerHTML = 
+                    '<div class="no-params">Error loading parameters. Check if ROS2 system is running.</div>';
+            }
+        }
+        
+        // Create parameter control element
+        function createParameterControl(paramName, config) {
+            const group = document.createElement('div');
+            group.className = 'param-group';
+            
+            const label = document.createElement('label');
+            label.className = 'param-label';
+            label.textContent = paramName;
+            
+            const description = document.createElement('div');
+            description.className = 'param-description';
+            description.textContent = config.description || 'No description available';
+            
+            const controlDiv = document.createElement('div');
+            controlDiv.className = 'param-control';
+            
+            let inputElement, valueDisplay;
+            
+            // Create different controls based on parameter type
+            if (config.param_type === 'string') {
+                inputElement = document.createElement('input');
+                inputElement.type = 'text';
+                inputElement.className = 'param-text';
+                inputElement.id = `input-${paramName}`;
+                inputElement.placeholder = 'Enter value...';
+                
+                valueDisplay = document.createElement('span');
+                valueDisplay.className = 'param-value';
+                valueDisplay.id = `value-${paramName}`;
+                valueDisplay.textContent = '';
+            } else if (config.param_type === 'boolean') {
+                inputElement = document.createElement('input');
+                inputElement.type = 'checkbox';
+                inputElement.className = 'param-checkbox';
+                inputElement.id = `input-${paramName}`;
+                
+                valueDisplay = document.createElement('span');
+                valueDisplay.className = 'param-value';
+                valueDisplay.id = `value-${paramName}`;
+                valueDisplay.textContent = 'false';
+            } else {
+                // Numeric types (double, integer)
+                inputElement = document.createElement('input');
+                inputElement.type = 'range';
+                inputElement.className = 'param-slider';
+                inputElement.id = `input-${paramName}`;
+                inputElement.min = config.min !== undefined ? config.min : 0;
+                inputElement.max = config.max !== undefined ? config.max : 100;
+                inputElement.step = config.step !== undefined ? config.step : 0.1;
+                inputElement.value = config.min !== undefined ? config.min : 0;
+                
+                valueDisplay = document.createElement('span');
+                valueDisplay.className = 'param-value';
+                valueDisplay.id = `value-${paramName}`;
+                const precision = config.param_type === 'integer' ? 0 : 2;
+                const initialValue = config.min !== undefined ? config.min : 0;
+                valueDisplay.textContent = initialValue.toFixed(precision);
+            }
+            
+            const unitDisplay = document.createElement('span');
+            unitDisplay.className = 'param-unit';
+            unitDisplay.textContent = config.unit || '';
+            
+            const updateBtn = document.createElement('button');
+            updateBtn.className = 'update-btn';
+            updateBtn.textContent = '更新';
+            updateBtn.id = `btn-${paramName}`;
+            
+            // Update value display when input changes (but don't send to ROS2)
+            if (config.param_type === 'string') {
+                inputElement.addEventListener('input', function() {
+                    valueDisplay.textContent = this.value;
+                });
+            } else if (config.param_type === 'boolean') {
+                inputElement.addEventListener('change', function() {
+                    valueDisplay.textContent = this.checked ? 'true' : 'false';
+                });
+            } else {
+                // Numeric types
+                inputElement.addEventListener('input', function() {
+                    const value = parseFloat(this.value);
+                    if (!isNaN(value)) {
+                        const precision = config.param_type === 'integer' ? 0 : 2;
+                        valueDisplay.textContent = value.toFixed(precision);
+                    }
+                });
+            }
+            
+            // Send parameter to ROS2 when update button is clicked
+            updateBtn.addEventListener('click', function() {
+                let value;
+                console.log(`DEBUG: ${paramName} config.param_type = ${config.param_type}`);
+                if (config.param_type === 'string') {
+                    console.log('Taking string path');
+                    value = inputElement.value;
+                } else if (config.param_type === 'boolean') {
+                    console.log('Taking boolean path');
+                    value = inputElement.checked;
+                } else {
+                    console.log('Taking numeric path');
+                    if (config.param_type === 'integer') {
+                        console.log('Integer subpath');
+                        value = parseInt(inputElement.value);
+                    } else {
+                        console.log('Double/float subpath');
+                        // For double/float, send as string to preserve decimal notation
+                        const numValue = parseFloat(inputElement.value);
+                        if (isNaN(numValue)) return;
+                        value = numValue.toString();
+                        // Ensure .0 suffix for whole numbers
+                        if (Number.isInteger(numValue)) {
+                            value = numValue.toFixed(1);
+                        }
+                    }
+                    console.log(`Sending ${paramName} = ${value} (type: ${typeof value})`);
+                }
+                setParam(paramName, value);
+            });
+            
+            controlDiv.appendChild(inputElement);
+            controlDiv.appendChild(valueDisplay);
+            controlDiv.appendChild(unitDisplay);
+            controlDiv.appendChild(updateBtn);
+            
+            group.appendChild(label);
+            group.appendChild(description);
+            group.appendChild(controlDiv);
+            
+            return group;
+        }
+        
+        // Set parameter value via API
+        async function setParam(paramName, value) {
+            try {
+                const response = await fetch(`/api/param/${paramName}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ value: value })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showStatus(`✅ ${paramName} = ${value}`, false);
+                } else {
+                    showStatus(`❌ Error setting ${paramName}: ${result.error}`, true);
+                }
+                
+            } catch (error) {
+                showStatus(`❌ Network error setting ${paramName}`, true);
+                console.error('Error setting parameter:', error);
+            }
+        }
+        
+        // Load parameter current value
+        async function loadParamValue(paramName) {
+            try {
+                const response = await fetch(`/api/param/${paramName}`);
+                const result = await response.json();
+                
+                if (result.success && result.value !== null) {
+                    const inputElement = document.getElementById(`input-${paramName}`);
+                    const valueDisplay = document.getElementById(`value-${paramName}`);
+                    
+                    if (inputElement && valueDisplay) {
+                        const config = paramConfig[paramName];
+                        const paramType = result.type || config?.param_type || 'double';
+                        
+                        if (paramType === 'string') {
+                            inputElement.value = result.value;
+                            valueDisplay.textContent = result.value;
+                        } else if (paramType === 'boolean') {
+                            const boolValue = (result.value === true || result.value === 'true');
+                            inputElement.checked = boolValue;
+                            valueDisplay.textContent = boolValue ? 'true' : 'false';
+                        } else {
+                            // Numeric types
+                            const numValue = parseFloat(result.value);
+                            if (!isNaN(numValue)) {
+                                inputElement.value = numValue;
+                                const precision = paramType === 'integer' ? 0 : 2;
+                                valueDisplay.textContent = numValue.toFixed(precision);
+                            }
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error(`Error loading value for ${paramName}:`, error);
+            }
+        }
+        
+        // Show status message
+        function showStatus(message, isError) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = `status ${isError ? 'error' : 'success'}`;
+            statusDiv.style.display = 'block';
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Refresh all parameters function
+        function refreshAllParameters() {
+            for (const paramName of Object.keys(paramConfig)) {
+                loadParamValue(paramName);
+            }
+        }
+        
+        // Manual refresh functionality
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            refreshAllParameters();
+            showStatus('🔄 Parameters refreshed', false);
+        });
+        
+        // Emergency stop functionality
+        document.getElementById('stopBtn').addEventListener('click', function() {
+            setParam('common.target_velocity', '0.0');
+            showStatus('⛔ Emergency Stop: target_velocity set to 0.0', false);
+        });
+    </script>
+</body>
+</html>

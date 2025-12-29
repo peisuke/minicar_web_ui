@@ -1,0 +1,12 @@
+version: '3.8'
+
+services:
+  web_param_server:
+    build: .
+    environment:
+      - ROS_DOMAIN_ID=42
+      - ROS_LOCALHOST_ONLY=0
+    network_mode: host
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    restart: unless-stopped
